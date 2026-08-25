@@ -22,19 +22,25 @@ jobs:
           mkdir -p android-src
           unzip -q "Kinglord_All_Symbols_App_Source.zip" -d android-src
 
-          PROJECT_DIR=$(dirname "$(find android-src -name gradlew -type f -print -quit)")
+          GRADLEW=$(find "$GITHUB_WORKSPACE/android-src" -type f -name "gradlew" -print -quit)
 
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "gradlew not found"
+          if [ -z "$GRADLEW" ]; then
+            echo "gradlew not found anywhere inside the extracted source"
+            find "$GITHUB_WORKSPACE/android-src" -maxdepth 4 -type f | head -100
             exit 1
           fi
 
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          PROJECT_DIR=$(dirname "$GRADLEW")
+
+          echo "GRADLEW=$GRADLEW"
+          echo "PROJECT_DIR=$PROJECT_DIR"
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
-          chmod +x gradlew
+          chmod +x ./gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK
